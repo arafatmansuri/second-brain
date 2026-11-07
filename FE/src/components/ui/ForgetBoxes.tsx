@@ -1,10 +1,11 @@
-import { memo, useEffect } from "react";
+import { memo, useEffect, useState } from "react";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useSetRecoilState } from "recoil";
 import { useAuthMutation } from "../../queries/AuthQueries/queries";
 import { popupAtom } from "../../store/loadingState";
 import { ui } from "../index";
+import Turnstile from "react-turnstile";
 interface EmailBoxInputs {
   email: string;
 }
@@ -19,12 +20,14 @@ export const EmailBox = memo(() => {
   const navigate = useNavigate();
   const authMutation = useAuthMutation();
   const setIsPopup = useSetRecoilState(popupAtom);
+  const [captchaToken, setCaptchaToken] = useState("");
   const onClick: SubmitHandler<EmailBoxInputs> = async (data) => {
     if (!errors.email) {
       authMutation.mutate({
         email: data.email,
         endpoint: "forgetotp",
         credentials: true,
+        "cf-turnstile-response": captchaToken,
       });
     }
   };
@@ -77,6 +80,12 @@ export const EmailBox = memo(() => {
           ) : (
             ""
           )}
+          <Turnstile
+            sitekey="0x4AAAAAAF3Fd93wy3qfpn68"
+            onVerify={(token) => {
+              setCaptchaToken(token);
+            }}
+          />
           <ui.Button
             type="submit"
             varient="primary"

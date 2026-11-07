@@ -1,7 +1,8 @@
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import { memo, useEffect } from "react";
+import { memo, useEffect, useState } from "react";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
+import Turnstile from "react-turnstile";
 import { useSetRecoilState } from "recoil";
 import { useAuthMutation } from "../../queries/AuthQueries/queries";
 import { popupAtom } from "../../store/loadingState";
@@ -18,6 +19,7 @@ interface Signup extends Inputs {
 interface authData {
   authName: "Sign in" | "Sign up";
 }
+
 export const Auth = memo(({ authName }: authData) => {
   const {
     register,
@@ -25,6 +27,7 @@ export const Auth = memo(({ authName }: authData) => {
     formState: { errors },
     setFocus,
   } = useForm<Inputs | Signup>();
+  const [captchaToken, setCaptchaToken] = useState("");
   const navigate = useNavigate();
   const authMutation = useAuthMutation();
   const setIsPopup = useSetRecoilState(popupAtom);
@@ -36,6 +39,7 @@ export const Auth = memo(({ authName }: authData) => {
         email: data.email,
         endpoint: `${authName == "Sign in" ? "signin/mfa" : "signupotp"}`,
         credentials: true,
+        "cf-turnstile-response": captchaToken,
       });
     }
   };
@@ -68,9 +72,9 @@ export const Auth = memo(({ authName }: authData) => {
           navigate("/signup/verify");
           return;
         }
-        const methods = authMutation.data?.user?.mfas?.filter(
-          (method) => method.isEnabled,
-        ) ?? [];
+        const methods =
+          authMutation.data?.user?.mfas?.filter((method) => method.isEnabled) ??
+          [];
         if (methods.length === 0) {
           authMutation.mutate({
             username: authMutation.variables?.username,
@@ -174,12 +178,21 @@ export const Auth = memo(({ authName }: authData) => {
           ) : (
             ""
           )}
+          {authName == "Sign up" && (
+            <Turnstile
+              sitekey="0x4AAAAAAF3Fd93wy3qfpn68"
+              onVerify={(token) => {
+                setCaptchaToken(token);
+              }}
+            />
+          )}
           <ui.Button
             type="submit"
             varient="primary"
             text={authName}
             loading={authMutation.isLoading}
             size="lg"
+            isDisabled={captchaToken === "" && authName == "Sign up"}
             widthFull={true}
           />
           {authName == "Sign in" ? (
@@ -199,7 +212,7 @@ export const Auth = memo(({ authName }: authData) => {
           )}
         </form>
         {/* <GoogleOAuthProvider clientId="671836512515-qml9ur04oo8rfu9rvs257i4uf2bka2eb.apps.googleusercontent.com"> */}
-          <GoogleOAuthProvider clientId="569385020410-uer5vv9oeh1m4lai4rjrovin0vscbiq6.apps.googleusercontent.com">
+        <GoogleOAuthProvider clientId="569385020410-uer5vv9oeh1m4lai4rjrovin0vscbiq6.apps.googleusercontent.com">
           <GoogleLoginButton text={"Continue"} />
         </GoogleOAuthProvider>
       </div>

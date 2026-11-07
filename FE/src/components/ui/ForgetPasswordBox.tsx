@@ -20,12 +20,12 @@ export const OTPPasswordBox = memo(() => {
     setFocus,
   } = useForm<OTPBoxInputs>();
   const [resnendActive, setIsResendActive] = useState(
-    localStorage.getItem("forgetIsResendActive") === "true" ? true : false
+    localStorage.getItem("forgetIsResendActive") === "true" ? true : false,
   );
   const [timer, setTimer] = useState(
     localStorage.getItem("forgetTimer")
       ? parseInt(localStorage.getItem("forgetTimer") || "120")
-      : 120
+      : 120,
   );
   const navigate = useNavigate();
   const authMutation = useAuthMutation();

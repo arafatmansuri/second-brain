@@ -27,6 +27,7 @@ export type UserFormData = {
   credentials?: boolean;
   endpoint?: string;
   method?: "GET" | "POST" | "DELETE" | "PUT";
+  "cf-turnstile-response"?: string;
 };
 const authUser = async <T>({
   username,
@@ -39,6 +40,7 @@ const authUser = async <T>({
   credentials,
   endpoint,
   method,
+  "cf-turnstile-response": captchaToken,
 }: UserFormData): Promise<T> => {
   try {
     const user = await axios(`${BACKEND_URL}/api/v2/users/${endpoint}`, {
@@ -51,6 +53,7 @@ const authUser = async <T>({
         code,
         newPassword,
         oldPassword,
+        "cf-turnstile-response": captchaToken,
       },
       withCredentials: credentials,
     });
@@ -95,6 +98,7 @@ export const useAuthMutation = () =>
       credentials = false,
       endpoint,
       method = "POST",
+      "cf-turnstile-response": captchaToken,
     }: UserFormData): Promise<AuthResponse> =>
       await authUser<AuthResponse>({
         username,
@@ -107,6 +111,7 @@ export const useAuthMutation = () =>
         credentials,
         endpoint,
         method,
+        "cf-turnstile-response": captchaToken,
       }),
     {
       onError: (error: any) => {

@@ -31,6 +31,7 @@ import {
   signupInputSchema,
 } from "../../validations/user.validation";
 import { accessTokenCookieOptions, refreshTokenCookieOptions } from "../../constansts";
+import { verifyCaptcha } from "../../utils/v2/captchaService";
 
 export const signupWithOTP: Handler = async (req, res): Promise<void> => {
   try {
@@ -41,7 +42,14 @@ export const signupWithOTP: Handler = async (req, res): Promise<void> => {
       });
       return;
     }
-    const { email, password, username } = userInput.data;
+    const { email, password, username, "cf-turnstile-response": cfTurnstileResponse } = userInput.data;
+    const isCaptchaValid = await verifyCaptcha(cfTurnstileResponse, req?.ip || "");
+    if (!isCaptchaValid) {
+      res.status(StatusCode.InputError).json({
+        message: "Invalid or expired captcha",
+      });
+      return;
+    }
     const userExists = await User.findOne({ $or: [{ username }, { email }] });
     if (userExists) {
       res
@@ -383,6 +391,14 @@ export const forgetWithOTP: Handler = async (req, res): Promise<void> => {
       res.status(StatusCode.InputError).json({
         message: userInput.error?.issues[0]?.message || "Invalid email address",
       });
+      return;
+    }
+    console.log("req.body['cf-turnstile-response']: ", req.body["cf-turnstile-response"]);
+    const isCaptchaValid = await verifyCaptcha(req.body["cf-turnstile-response"], req?.ip || "");
+    if (!isCaptchaValid) {
+      res
+        .status(StatusCode.Unauthorized)
+        .json({ message: "Invalid captcha" });
       return;
     }
     const email = userInput.data;

@@ -36,7 +36,7 @@ export const forgetInputSchema = z.object({
     .regex(/[^A-Za-z0-9]/, {
       message: "Pasword should include atlist 1 special character",
     })
-    .min(8, { message: "Password length shouldn't be less than 8" })
+    .min(8, { message: "Password length shouldn't be less than 8" }),
 });
 export const OTPVerificationInputSchema = z.object({
   otp: z.number(),
@@ -77,6 +77,7 @@ export const signupInputSchema = z.object({
       message: "Pasword should include atlist 1 special character",
     })
     .min(8, { message: "Password length shouldn't be less than 8" }),
+  "cf-turnstile-response": z.string({ required_error: "Captcha is required" }),
 });
 export const changePasswordInputSchema = z.object({
   oldPassword: z.string({ required_error: "Old password is required" }),
