@@ -5,14 +5,7 @@ import { globalErrorHandler } from "./lib/ErrorHandler";
 import v1Router from "./routes/v1Routes";
 import v2Router from "./routes/v2Routes";
 const app = express();
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-  "https://second-brain-alpha.vercel.app",
-  "https://second-brain-backend-g2fo.onrender.com",
-  "https://secondbrain.mohammedarafat.me",
-  "https://v36641r0-5173.inc1.devtunnels.ms"
-];
+const allowedOrigins = process.env.FRONTEND_URL?.split(",") || [];
 app.use(express.json());
 app.use(
   cors({
